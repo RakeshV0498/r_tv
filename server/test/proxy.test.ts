@@ -49,8 +49,8 @@ test("mergeApi drops nsfw/closed/streamless and picks best quality", () => {
 test("db query filters by category, search and hides dead", () => {
   const db = openDb(":memory:");
   upsertChannels(db, [
-    { id: "1", name: "Alpha News", country: "US", categories: ["news"], logo: "", url: "https://a", quality: "" },
-    { id: "2", name: "Beta Sport", country: "GB", categories: ["sports"], logo: "", url: "https://b", quality: "" },
+    { id: "1", name: "Alpha News", country: "US", categories: ["news"], languages: [], logo: "", url: "https://a", quality: "" },
+    { id: "2", name: "Beta Sport", country: "GB", categories: ["sports"], languages: [], logo: "", url: "https://b", quality: "" },
   ]);
   assert.equal(queryChannels(db, { category: "news" }).length, 1);
   assert.equal(queryChannels(db, { q: "beta" }).length, 1);
@@ -58,4 +58,19 @@ test("db query filters by category, search and hides dead", () => {
   setAlive(db, "1", false);
   assert.equal(queryChannels(db, {}).length, 1);
   assert.equal(queryChannels(db, { includeDead: true }).length, 2);
+});
+
+test("languages merge from feeds and filter works", () => {
+  const out = mergeApi(
+    [{ id: "a", name: "A", country: "IN" }],
+    [{ channel: "a", url: "https://x/a.m3u8" }],
+    [],
+    [{ channel: "a", is_main: true, languages: ["hin"] }, { channel: "a", languages: ["eng", "hin"] }],
+  );
+  assert.deepEqual(out[0].languages, ["hin", "eng"]);
+  const db = openDb(":memory:");
+  upsertChannels(db, out);
+  assert.equal(queryChannels(db, { language: "hin" }).length, 1);
+  assert.equal(queryChannels(db, { language: "tam" }).length, 0);
+  assert.equal(queryChannels(db, { country: "in", preferCountries: ["IN"] }).length, 1);
 });

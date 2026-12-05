@@ -11,10 +11,8 @@ export function nextFocus(from: DOMRect, candidates: { el: HTMLElement; rect: DO
   const cy = from.top + from.height / 2;
   let best: { el: HTMLElement; score: number } | null = null;
   for (const { el, rect } of candidates) {
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const dx = x - cx;
-    const dy = y - cy;
+    const dx = rect.left + rect.width / 2 - cx;
+    const dy = rect.top + rect.height / 2 - cy;
     const horizontal = dir === "ArrowLeft" || dir === "ArrowRight";
     const forward = dir === "ArrowRight" ? dx > 1 : dir === "ArrowLeft" ? dx < -1 : dir === "ArrowDown" ? dy > 1 : dy < -1;
     if (!forward) continue;
@@ -26,10 +24,13 @@ export function nextFocus(from: DOMRect, candidates: { el: HTMLElement; rect: DO
   return best?.el ?? null;
 }
 
-/** Arrow keys move focus; Enter activates the focused element; Escape/Backspace/GoBack calls onBack. */
-export function useSpatialNav(onBack: () => void, enabled = true) {
+/**
+ * Arrow keys move focus, Enter activates, Escape/Backspace/GoBack calls onBack.
+ * Navigation is scoped to the open player (if any). The player sets data-lock-vertical
+ * on itself while up/down must change channel instead.
+ */
+export function useSpatialNav(onBack: () => void) {
   useEffect(() => {
-    if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       const typing = tag === "INPUT" || tag === "TEXTAREA";
@@ -40,9 +41,11 @@ export function useSpatialNav(onBack: () => void, enabled = true) {
       }
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
       if (typing && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+      const scope = document.querySelector<HTMLElement>(".player") ?? document.body;
+      if (scope.hasAttribute("data-lock-vertical") && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
       const active = document.activeElement as HTMLElement | null;
-      const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      if (!active || !active.matches(FOCUSABLE)) {
+      const all = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      if (!active || !active.matches(FOCUSABLE) || !scope.contains(active)) {
         all[0]?.focus();
         e.preventDefault();
         return;
@@ -52,10 +55,10 @@ export function useSpatialNav(onBack: () => void, enabled = true) {
       if (next) {
         e.preventDefault();
         next.focus();
-        next.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+        next.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onBack, enabled]);
+  }, [onBack]);
 }

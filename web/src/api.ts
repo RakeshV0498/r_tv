@@ -3,17 +3,31 @@ export interface Channel {
   name: string;
   country: string;
   categories: string[];
+  languages?: string[];
   logo: string;
   url: string;
   quality: string;
 }
+export interface Facet {
+  code: string;
+  name: string;
+  count: number;
+}
 export interface HomeRow {
   title: string;
+  kind: "category" | "country" | "language";
+  code: string;
   channels: Channel[];
 }
 export interface Home {
-  featured: Channel | null;
+  hero: Channel[];
   rows: HomeRow[];
+}
+export interface Filters {
+  category?: string;
+  country?: string;
+  language?: string;
+  q?: string;
 }
 
 /** Server base URL. Empty = same origin (browser). The Android app sets it on first launch. */
@@ -27,7 +41,17 @@ async function get<T>(path: string): Promise<T> {
 }
 
 export const fetchHome = (): Promise<Home> => get("/api/home");
-export const searchChannels = (q: string): Promise<Channel[]> => get(`/api/search?q=${encodeURIComponent(q)}`);
-export const fetchByCountry = (code: string): Promise<Channel[]> => get(`/api/channels?country=${code}&limit=60`);
-export const fetchCountries = (): Promise<{ code: string; count: number }[]> => get("/api/countries");
+export const fetchFacets = async () => {
+  const [categories, countries, languages] = await Promise.all([
+    get<Facet[]>("/api/categories"),
+    get<Facet[]>("/api/countries"),
+    get<Facet[]>("/api/languages"),
+  ]);
+  return { categories, countries, languages };
+};
+export const fetchChannels = (f: Filters, offset = 0, limit = 48): Promise<Channel[]> => {
+  const p = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  for (const [k, v] of Object.entries(f)) if (v) p.set(k, v);
+  return get(`/api/channels?${p}`);
+};
 export const streamUrl = (c: Channel): string => `${getBase()}/api/proxy?u=${encodeURIComponent(c.url)}`;

@@ -1,9 +1,710 @@
 {
-  "channels": [
-    {"id":"Sample1.us","name":"Sample News","country":"US","categories":["news"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"720p"},
-    {"id":"Sample2.us","name":"Sample Sports","country":"US","categories":["sports"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"480p"},
-    {"id":"Sample3.gb","name":"Sample Movies","country":"GB","categories":["movies"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"1080p"},
-    {"id":"Sample4.in","name":"Sample Kids","country":"IN","categories":["kids"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"480p"},
-    {"id":"Sample5.in","name":"Sample Music","country":"IN","categories":["music"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"720p"}
+ "channels": [
+  {
+   "id": "Sample1.in",
+   "name": "News One",
+   "country": "IN",
+   "categories": [
+    "news"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample2.us",
+   "name": "News Two",
+   "country": "US",
+   "categories": [
+    "news"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample3.gb",
+   "name": "News Three",
+   "country": "GB",
+   "categories": [
+    "news"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample4.de",
+   "name": "News Four",
+   "country": "DE",
+   "categories": [
+    "news"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample5.in",
+   "name": "News Five",
+   "country": "IN",
+   "categories": [
+    "news"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample6.us",
+   "name": "Sports One",
+   "country": "US",
+   "categories": [
+    "sports"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample7.gb",
+   "name": "Sports Two",
+   "country": "GB",
+   "categories": [
+    "sports"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample8.de",
+   "name": "Sports Three",
+   "country": "DE",
+   "categories": [
+    "sports"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample9.in",
+   "name": "Sports Four",
+   "country": "IN",
+   "categories": [
+    "sports"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample10.us",
+   "name": "Sports Five",
+   "country": "US",
+   "categories": [
+    "sports"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample11.gb",
+   "name": "Movies One",
+   "country": "GB",
+   "categories": [
+    "movies"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample12.de",
+   "name": "Movies Two",
+   "country": "DE",
+   "categories": [
+    "movies"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample13.in",
+   "name": "Movies Three",
+   "country": "IN",
+   "categories": [
+    "movies"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample14.us",
+   "name": "Movies Four",
+   "country": "US",
+   "categories": [
+    "movies"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample15.gb",
+   "name": "Movies Five",
+   "country": "GB",
+   "categories": [
+    "movies"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample16.de",
+   "name": "Kids One",
+   "country": "DE",
+   "categories": [
+    "kids"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample17.in",
+   "name": "Kids Two",
+   "country": "IN",
+   "categories": [
+    "kids"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample18.us",
+   "name": "Kids Three",
+   "country": "US",
+   "categories": [
+    "kids"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample19.gb",
+   "name": "Kids Four",
+   "country": "GB",
+   "categories": [
+    "kids"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample20.de",
+   "name": "Kids Five",
+   "country": "DE",
+   "categories": [
+    "kids"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample21.in",
+   "name": "Music One",
+   "country": "IN",
+   "categories": [
+    "music"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample22.us",
+   "name": "Music Two",
+   "country": "US",
+   "categories": [
+    "music"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample23.gb",
+   "name": "Music Three",
+   "country": "GB",
+   "categories": [
+    "music"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample24.de",
+   "name": "Music Four",
+   "country": "DE",
+   "categories": [
+    "music"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample25.in",
+   "name": "Music Five",
+   "country": "IN",
+   "categories": [
+    "music"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample26.us",
+   "name": "Entertainment One",
+   "country": "US",
+   "categories": [
+    "entertainment"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample27.gb",
+   "name": "Entertainment Two",
+   "country": "GB",
+   "categories": [
+    "entertainment"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample28.de",
+   "name": "Entertainment Three",
+   "country": "DE",
+   "categories": [
+    "entertainment"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample29.in",
+   "name": "Entertainment Four",
+   "country": "IN",
+   "categories": [
+    "entertainment"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample30.us",
+   "name": "Entertainment Five",
+   "country": "US",
+   "categories": [
+    "entertainment"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample31.gb",
+   "name": "Documentary One",
+   "country": "GB",
+   "categories": [
+    "documentary"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample32.de",
+   "name": "Documentary Two",
+   "country": "DE",
+   "categories": [
+    "documentary"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample33.in",
+   "name": "Documentary Three",
+   "country": "IN",
+   "categories": [
+    "documentary"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample34.us",
+   "name": "Documentary Four",
+   "country": "US",
+   "categories": [
+    "documentary"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample35.gb",
+   "name": "Documentary Five",
+   "country": "GB",
+   "categories": [
+    "documentary"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample36.de",
+   "name": "Comedy One",
+   "country": "DE",
+   "categories": [
+    "comedy"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample37.in",
+   "name": "Comedy Two",
+   "country": "IN",
+   "categories": [
+    "comedy"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample38.us",
+   "name": "Comedy Three",
+   "country": "US",
+   "categories": [
+    "comedy"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample39.gb",
+   "name": "Comedy Four",
+   "country": "GB",
+   "categories": [
+    "comedy"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample40.de",
+   "name": "Comedy Five",
+   "country": "DE",
+   "categories": [
+    "comedy"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample41.in",
+   "name": "General One",
+   "country": "IN",
+   "categories": [
+    "general"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample42.us",
+   "name": "General Two",
+   "country": "US",
+   "categories": [
+    "general"
+   ],
+   "languages": [
+    "eng"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  },
+  {
+   "id": "Sample43.gb",
+   "name": "General Three",
+   "country": "GB",
+   "categories": [
+    "general"
+   ],
+   "languages": [
+    "tam"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "1080p"
+  },
+  {
+   "id": "Sample44.de",
+   "name": "General Four",
+   "country": "DE",
+   "categories": [
+    "general"
+   ],
+   "languages": [
+    "deu"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "480p"
+  },
+  {
+   "id": "Sample45.in",
+   "name": "General Five",
+   "country": "IN",
+   "categories": [
+    "general"
+   ],
+   "languages": [
+    "hin"
+   ],
+   "logo": "",
+   "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+   "quality": "720p"
+  }
+ ],
+ "meta": {
+  "country": [
+   {
+    "code": "IN",
+    "name": "India"
+   },
+   {
+    "code": "US",
+    "name": "United States"
+   },
+   {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   {
+    "code": "DE",
+    "name": "Germany"
+   }
+  ],
+  "language": [
+   {
+    "code": "hin",
+    "name": "Hindi"
+   },
+   {
+    "code": "eng",
+    "name": "English"
+   },
+   {
+    "code": "tam",
+    "name": "Tamil"
+   },
+   {
+    "code": "deu",
+    "name": "German"
+   }
+  ],
+  "category": [
+   {
+    "code": "news",
+    "name": "News"
+   },
+   {
+    "code": "sports",
+    "name": "Sports"
+   },
+   {
+    "code": "movies",
+    "name": "Movies"
+   },
+   {
+    "code": "kids",
+    "name": "Kids"
+   },
+   {
+    "code": "music",
+    "name": "Music"
+   },
+   {
+    "code": "entertainment",
+    "name": "Entertainment"
+   },
+   {
+    "code": "documentary",
+    "name": "Documentary"
+   },
+   {
+    "code": "comedy",
+    "name": "Comedy"
+   },
+   {
+    "code": "general",
+    "name": "General"
+   }
   ]
+ }
 }
