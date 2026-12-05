@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
-import { streamUrl, type Channel } from "./api";
+import { fetchNowNext, fetchSchedule, linksOf, streamUrl, type Channel, type NowNext, type Programme } from "./api";
 import { Logo, nameOf, type Meta } from "./components";
 import { flag, isHd } from "./util";
 
@@ -24,6 +24,9 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
   const [guide, setGuide] = useState(false);
   const [muted, setMuted] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [link, setLink] = useState(0); // which of the channel's links is playing (failover)
+  const [epg, setEpg] = useState<NowNext>({});
+  const [schedule, setSchedule] = useState<Programme[]>([]);
   const idx = list.findIndex((c) => c.id === channel.id);
 
   const wake = useCallback(() => {
@@ -33,9 +36,28 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
   }, []);
   useEffect(() => { wake(); return () => window.clearTimeout(hideTimer.current); }, [channel, guide, wake]);
 
+  useEffect(() => setLink(0), [channel, attempt]);
+
+  // Program guide: now/next for the channel, refreshed every minute; whole list when the guide panel is open.
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      const ids = guide ? list.map((c) => c.id) : [channel.id];
+      fetchNowNext(ids).then((r) => live && setEpg(r)).catch(() => undefined);
+    };
+    load();
+    const t = setInterval(load, 60_000);
+    return () => { live = false; clearInterval(t); };
+  }, [channel, guide, list]);
+  useEffect(() => {
+    let live = true;
+    fetchSchedule(channel.id).then((r) => live && setSchedule(r.slice(0, 8))).catch(() => live && setSchedule([]));
+    return () => { live = false; };
+  }, [channel]);
+
   useEffect(() => {
     const el = video.current!;
-    const src = streamUrl(channel);
+    const src = streamUrl(channel, link);
     setError(false);
     setBuffering(true);
     let hls: Hls | undefined;
@@ -46,6 +68,7 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
         if (!d.fatal) return;
         if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls!.recoverMediaError();
         else if (d.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries++ < 2) hls!.startLoad();
+        else if (link + 1 < linksOf(channel).length) setLink(link + 1); // try the next link for this channel
         else { setError(true); setBuffering(false); }
       });
       hls.loadSource(src);
@@ -55,7 +78,7 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
     }
     el.play().catch(() => undefined);
     return () => hls?.destroy();
-  }, [channel, attempt]);
+  }, [channel, attempt, link]);
 
   const step = useCallback((d: number) => {
     const n = list[idx + d];
@@ -99,6 +122,8 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
   useEffect(() => () => { if (document.fullscreenElement) void document.exitFullscreen(); }, []);
 
   const lang = channel.languages?.[0];
+  const time = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const nn = epg[channel.id];
   return (
     <div
       className={`player ${bar || guide || error ? "bar-on" : ""}`}
@@ -139,7 +164,14 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
             {channel.categories[0] ? ` · ${nameOf(meta?.categories, channel.categories[0])}` : ""}
             {lang ? ` · ${nameOf(meta?.languages, lang)}` : ""}
             {isHd(channel) ? " · HD" : ""}
+            {linksOf(channel).length > 1 ? ` · link ${link + 1}/${linksOf(channel).length}` : ""}
           </div>
+          {nn && (
+            <div className="p-epg">
+              {nn.now && <span><b>Now</b> {nn.now.title} <small>until {time(nn.now.stop)}</small></span>}
+              {nn.next && <span><b>Next</b> {nn.next.title} <small>{time(nn.next.start)}</small></span>}
+            </div>
+          )}
         </div>
       </div>
 
@@ -160,6 +192,12 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
             <strong>Channels</strong>
             <button data-focusable className="btn round" onClick={() => setGuide(false)} aria-label="Close">✕</button>
           </div>
+          {schedule.length > 0 && (
+            <div className="schedule">
+              <small>On {channel.name}</small>
+              {schedule.map((s) => <div key={s.start} className="sched-row"><span>{time(s.start)}</span><span>{s.title}</span></div>)}
+            </div>
+          )}
           <div className="guide-list">
             {list.map((c) => (
               <button
@@ -170,7 +208,7 @@ export function Player({ channel, list, meta, onSwitch, onClose, isFav, onToggle
               >
                 <span className="g-logo"><Logo c={c} /></span>
                 <span className="g-name">{c.name}</span>
-                <span className="g-sub">{flag(c.country)}{isHd(c) ? " HD" : ""}</span>
+                <span className="g-sub">{epg[c.id]?.now ? epg[c.id].now!.title : `${flag(c.country)}${isHd(c) ? " HD" : ""}`}</span>
               </button>
             ))}
           </div>

@@ -4,9 +4,9 @@ import { useLibrary } from "./store";
 import { useSpatialNav } from "./spatialNav";
 import { Player } from "./Player";
 import { Browse } from "./Browse";
-import { Hero, Row, type Meta } from "./components";
+import { Hero, Row, nameOf, type Meta } from "./components";
 
-type Tab = "home" | "browse" | "list";
+type Tab = "home" | "kids" | "priority" | "browse" | "list";
 
 function ServerSetup({ onDone }: { onDone: () => void }) {
   const [url, setUrl] = useState(getBase());
@@ -27,7 +27,9 @@ export function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [error, setError] = useState("");
   const [now, setNow] = useState<{ channel: Channel; list: Channel[] } | null>(null);
-  const [filters, setFilters] = useState<Filters>({});
+  const [filters, setFilters] = useState<Record<string, Filters>>({});
+  const fOf = (t: Tab): Filters => filters[t] ?? {};
+  const setF = (t: Tab) => (f: Filters) => setFilters((all) => ({ ...all, [t]: f }));
   const [needSetup, setNeedSetup] = useState(false);
   const lastFocus = useRef<HTMLElement | null>(null);
   const favIds = useMemo(() => new Set(lib.favs.map((f) => f.id)), [lib.favs]);
@@ -53,7 +55,10 @@ export function App() {
       return null;
     });
   }, []);
-  const browse = (f: Filters) => { setFilters(f); setTab("browse"); window.scrollTo({ top: 0 }); };
+  const browse = (f: Filters) => { setFilters((all) => ({ ...all, browse: f })); setTab("browse"); window.scrollTo({ top: 0 }); };
+  const go = (t: Tab) => { setTab(t); window.scrollTo({ top: 0 }); };
+  const prio = home?.priorityLanguage ?? "tam";
+  const prioName = nameOf(meta?.languages, prio) === prio && prio === "tam" ? "Tamil" : nameOf(meta?.languages, prio);
 
   const onBack = useCallback(() => {
     if (now) close();
@@ -78,8 +83,8 @@ export function App() {
       )}
       <nav className="nav">
         <strong className="logo">R<span>TV</span></strong>
-        {([["home", "Home"], ["browse", "Browse"], ["list", "My List"]] as [Tab, string][]).map(([t, label]) => (
-          <button key={t} data-focusable className={`tab ${tab === t ? "active" : ""}`} onClick={() => setTab(t)}>{label}</button>
+        {([["home", "Home"], ["kids", "🧸 Kids"], ["priority", prioName], ["browse", "Browse"], ["list", "My List"]] as [Tab, string][]).map(([t, label]) => (
+          <button key={t} data-focusable className={`tab ${tab === t ? "active" : ""}`} onClick={() => go(t)}>{label}</button>
         ))}
         {isNative && <button data-focusable className="tab" onClick={() => setNeedSetup(true)}>Server</button>}
       </nav>
@@ -90,6 +95,18 @@ export function App() {
         {tab === "home" && home && (
           <>
             <Hero items={home.hero} meta={meta} onPlay={play} onToggleFav={lib.toggleFav} isFav={lib.isFav} />
+            {home.pinned.map((p) => (
+              <Row
+                key={p.key}
+                accent
+                title={`${p.key === "kids" ? "🧸 " : ""}${p.title} · ${p.total.toLocaleString()}`}
+                channels={p.channels}
+                favIds={favIds}
+                onPlay={play}
+                seeAllLabel={`See all ${p.total.toLocaleString()} ›`}
+                onSeeAll={() => go(p.key === "kids" ? "kids" : "priority")}
+              />
+            ))}
             <Row title="Continue Watching" channels={lib.recent} onPlay={play} favIds={favIds} />
             <Row title="My List" channels={lib.favs} onPlay={play} favIds={favIds} />
             {home.rows.map((r) => (
@@ -105,7 +122,13 @@ export function App() {
           </>
         )}
 
-        {tab === "browse" && <Browse meta={meta} filters={filters} setFilters={setFilters} onPlay={play} favIds={favIds} />}
+        {tab === "kids" && (
+          <Browse title="🧸 Kids Channels" subtitle="from all over the world" lock={{ category: "kids" }} filters={fOf("kids")} setFilters={setF("kids")} onPlay={play} favIds={favIds} />
+        )}
+        {tab === "priority" && (
+          <Browse title={`${prioName} Channels`} subtitle="every channel available" lock={{ language: prio }} filters={fOf("priority")} setFilters={setF("priority")} onPlay={play} favIds={favIds} />
+        )}
+        {tab === "browse" && <Browse title="Browse" filters={fOf("browse")} setFilters={setF("browse")} onPlay={play} favIds={favIds} />}
 
         {tab === "list" && (
           <div className="pad">

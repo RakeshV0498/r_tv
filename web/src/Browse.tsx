@@ -1,50 +1,75 @@
 import { useEffect, useState } from "react";
-import { fetchChannels, type Channel, type Filters } from "./api";
-import { Card, Chips, type Meta, type PlayFn } from "./components";
+import { fetchChannels, fetchFacetsFor, type Channel, type FacetResult, type Filters } from "./api";
+import { Card, Chips, type PlayFn } from "./components";
 
 const PAGE = 48;
 
-export function Browse({
-  meta, filters, setFilters, onPlay, favIds,
-}: { meta: Meta | null; filters: Filters; setFilters: (f: Filters) => void; onPlay: PlayFn; favIds: Set<string> }) {
+interface Props {
+  title?: string;
+  subtitle?: string;
+  /** Filters fixed by the page (e.g. kids). They can't be cleared and their chip row is hidden. */
+  lock?: Filters;
+  filters: Filters;
+  setFilters: (f: Filters) => void;
+  onPlay: PlayFn;
+  favIds: Set<string>;
+}
+
+export function Browse({ title, subtitle, lock = {}, filters, setFilters, onPlay, favIds }: Props) {
   const [items, setItems] = useState<Channel[]>([]);
+  const [facets, setFacets] = useState<FacetResult | null>(null);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
-  const key = JSON.stringify(filters);
+  const eff: Filters = { ...filters, ...lock };
+  const key = JSON.stringify(eff);
+  const facetKey = JSON.stringify({ ...eff, q: undefined });
 
   useEffect(() => {
     let live = true;
     setLoading(true);
     const t = setTimeout(() => {
-      fetchChannels(filters, 0, PAGE)
+      fetchChannels(eff, 0, PAGE)
         .then((r) => { if (live) { setItems(r); setDone(r.length < PAGE); } })
         .catch(() => live && setItems([]))
         .finally(() => live && setLoading(false));
-    }, filters.q ? 250 : 0);
+    }, eff.q ? 250 : 0);
     return () => { live = false; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  useEffect(() => {
+    let live = true;
+    fetchFacetsFor(eff).then((f) => live && setFacets(f)).catch(() => undefined);
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facetKey]);
+
   const more = () => {
     setLoading(true);
-    fetchChannels(filters, items.length, PAGE)
+    fetchChannels(eff, items.length, PAGE)
       .then((r) => { setItems((x) => [...x, ...r]); setDone(r.length < PAGE); })
       .finally(() => setLoading(false));
   };
   const set = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
-  const active = filters.category || filters.country || filters.language || filters.q;
+  const active = ["category", "country", "language", "q"].some((k) => filters[k as keyof Filters] && !(k in lock));
 
   return (
     <section className="browse">
+      {title && (
+        <div className="page-head">
+          <h1>{title}</h1>
+          <p>{facets ? `${facets.total.toLocaleString()} channels` : ""}{subtitle ? ` · ${subtitle}` : ""}</p>
+        </div>
+      )}
       <div className="browse-top">
         <input data-focusable className="search" value={filters.q ?? ""} onChange={(e) => set({ q: e.target.value || undefined })} placeholder="🔍  Search channels…" />
         {active && <button data-focusable className="btn" onClick={() => setFilters({})}>Clear filters</button>}
       </div>
-      {meta && (
+      {facets && (
         <>
-          <Chips label="Category" items={meta.categories} value={filters.category} onChange={(category) => set({ category })} />
-          <Chips label="Language" items={meta.languages} value={filters.language} onChange={(language) => set({ language })} />
-          <Chips label="Country" items={meta.countries} value={filters.country} onChange={(country) => set({ country })} limit={60} />
+          {!lock.category && <Chips label="Category" items={facets.categories} value={filters.category} onChange={(category) => set({ category })} />}
+          {!lock.language && <Chips label="Language" items={facets.languages} value={filters.language} onChange={(language) => set({ language })} />}
+          {!lock.country && <Chips label="Country" items={facets.countries} value={filters.country} onChange={(country) => set({ country })} limit={80} />}
         </>
       )}
       <div className="grid">

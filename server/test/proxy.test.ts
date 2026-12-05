@@ -74,3 +74,100 @@ test("languages merge from feeds and filter works", () => {
   assert.equal(queryChannels(db, { language: "tam" }).length, 0);
   assert.equal(queryChannels(db, { country: "in", preferCountries: ["IN"] }).length, 1);
 });
+
+import { parseXmltv, parseXmltvTime, normName } from "../src/epg.js";
+import { parseM3u } from "../src/ingest.js";
+import { epgNowNext, replaceEpg, countWhere, facets, updateStreams } from "../src/db.js";
+import { rewritePlaylist as rw, cleanHeader } from "../src/proxy.js";
+
+test("multiple links per channel are kept best-first and de-duplicated", () => {
+  const out = mergeApi(
+    [{ id: "a", name: "A" }],
+    [
+      { channel: "a", url: "https://x/480.m3u8", quality: "480p" },
+      { channel: "a", url: "https://x/1080.m3u8", quality: "1080p", user_agent: "UA/1", referrer: "https://r/" },
+      { channel: "a", url: "https://x/480.m3u8", quality: "480p" },
+    ],
+    [],
+  );
+  assert.deepEqual(out[0].streams?.map((s) => s.url), ["https://x/1080.m3u8", "https://x/480.m3u8"]);
+  assert.equal(out[0].streams?.[0].ua, "UA/1");
+});
+
+test("updateStreams promotes the live link and kids/tamil counts work", () => {
+  const db = openDb(":memory:");
+  upsertChannels(db, [
+    { id: "k", name: "Kid TV", country: "IN", categories: ["kids"], languages: ["tam"], logo: "", url: "https://a", quality: "", streams: [{ url: "https://a" }, { url: "https://b" }] },
+    { id: "n", name: "News", country: "US", categories: ["news"], languages: ["eng"], logo: "", url: "https://c", quality: "" },
+  ]);
+  updateStreams(db, "k", [{ url: "https://b" }, { url: "https://a" }], true);
+  assert.equal(queryChannels(db, { category: "kids" })[0].url, "https://b");
+  assert.equal(countWhere(db, { category: "kids" }), 1);
+  assert.equal(countWhere(db, { language: "tam" }), 1);
+  const f = facets(db, { category: "kids" });
+  assert.deepEqual(f.countries.map((c) => c.code), ["IN"]);
+  assert.deepEqual(f.languages.map((l) => l.code), ["tam"]);
+  assert.equal(f.categories.length, 2); // category facet ignores its own filter
+});
+
+test("proxy carries user agent and referrer into rewritten playlists", () => {
+  const out = rw("#EXTM3U\nseg.ts\n", "https://cdn/x/i.m3u8", { ua: "UA 1", ref: "https://r/" });
+  assert.match(out, /&ua=UA%201&ref=https%3A%2F%2Fr%2F/);
+  assert.equal(cleanHeader("bad\nheader"), undefined);
+  assert.equal(cleanHeader("ok value"), "ok value");
+});
+
+test("xmltv time and parsing, matching by id and name", async () => {
+  assert.equal(parseXmltvTime("20261205120000 +0530"), Date.UTC(2026, 11, 5, 6, 30));
+  assert.equal(normName("Star Vijay HD"), "starvijay");
+  const xml = `<?xml version="1.0"?><tv><channel id="Pogo.in"><display-name>Pogo</display-name></channel>
+<programme start="20261205120000 +0000" stop="20261205130000 +0000" channel="Pogo.in"><title lang="en">Chhota &amp; Bheem</title><desc>Fun</desc></programme>
+<programme start="20261205130000 +0000" stop="20261205140000 +0000" channel="Pogo.in"><title>Next Show</title></programme></tv>`;
+  const progs: [string, number, string][] = [];
+  const chans: string[] = [];
+  // feed in tiny pieces to prove the streaming boundaries work
+  async function* pieces() { for (let i = 0; i < xml.length; i += 17) yield xml.slice(i, i + 17); }
+  await parseXmltv(pieces(), {
+    channel: (id) => chans.push(id),
+    programme: (c, s, _e, t) => progs.push([c, s, t]),
+  });
+  assert.deepEqual(chans, ["Pogo.in"]);
+  assert.equal(progs.length, 2);
+  assert.equal(progs[0][2], "Chhota & Bheem");
+  const db = openDb(":memory:");
+  const t0 = Date.UTC(2026, 11, 5, 12, 30);
+  replaceEpg(db, [
+    { channel: "x", start: Date.UTC(2026, 11, 5, 12), stop: Date.UTC(2026, 11, 5, 13), title: "A", descr: "" },
+    { channel: "x", start: Date.UTC(2026, 11, 5, 13), stop: Date.UTC(2026, 11, 5, 14), title: "B", descr: "" },
+  ]);
+  const nn = epgNowNext(db, ["x", "y"], t0);
+  assert.equal(nn.x.now?.title, "A");
+  assert.equal(nn.x.next?.title, "B");
+  assert.equal(nn.y, undefined);
+});
+
+test("m3u parser builds channels with metadata and merges duplicate ids", () => {
+  const out = parseM3u(
+    `#EXTM3U\n#EXTINF:-1 tvg-id="Pogo.in" tvg-logo="https://l/p.png" tvg-language="Tamil" tvg-country="in" group-title="Kids;Animation",Pogo 720p\nhttps://s/1.m3u8\n#EXTINF:-1 tvg-id="Pogo.in",Pogo\nhttps://s/2.m3u8\n`,
+    "m3u0:",
+  );
+  assert.equal(out.length, 1);
+  assert.equal(out[0].country, "IN");
+  assert.deepEqual(out[0].categories, ["kids", "animation"]);
+  assert.equal(out[0].streams?.length, 2);
+  assert.equal(out[0].name, "Pogo");
+});
+
+test("xmltv parser handles compact adjacent elements and many programmes", async () => {
+  let xml = '<tv><channel id="a"><display-name>A</display-name></channel><channel id="b"><display-name>B</display-name></channel>';
+  for (let i = 0; i < 50; i++) xml += `<programme start="20261205${String(i % 24).padStart(2, "0")}0000 +0000" stop="20261205${String(i % 24).padStart(2, "0")}3000 +0000" channel="${i % 2 ? "a" : "b"}"><title>P${i}</title></programme>`;
+  xml += "</tv>";
+  const titles: string[] = [];
+  const chans: string[] = [];
+  async function* chunks() { for (let i = 0; i < xml.length; i += 101) yield Buffer.from(xml.slice(i, i + 101)); }
+  await parseXmltv(chunks(), { channel: (id) => chans.push(id), programme: (_c, _s, _e, t) => titles.push(t) });
+  assert.deepEqual(chans, ["a", "b"]);
+  assert.equal(titles.length, 50);
+  assert.equal(titles[0], "P0");
+  assert.equal(titles[49], "P49");
+});

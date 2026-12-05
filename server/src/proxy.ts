@@ -31,11 +31,21 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   return u;
 }
 
-export const proxyUrl = (target: string): string => `/api/proxy?u=${encodeURIComponent(target)}`;
+export interface Hdrs {
+  ua?: string;
+  ref?: string;
+}
+
+export const proxyUrl = (target: string, h: Hdrs = {}): string =>
+  `/api/proxy?u=${encodeURIComponent(target)}${h.ua ? `&ua=${encodeURIComponent(h.ua)}` : ""}${h.ref ? `&ref=${encodeURIComponent(h.ref)}` : ""}`;
+
+/** Header values from the client: printable, bounded, no line breaks. */
+export const cleanHeader = (v: unknown): string | undefined =>
+  typeof v === "string" && v.length > 0 && v.length <= 300 && /^[\x20-\x7e]+$/.test(v) ? v : undefined;
 
 /** Rewrite every URI in an HLS playlist so segments and sub-playlists go back through the proxy. */
-export function rewritePlaylist(body: string, base: string): string {
-  const abs = (ref: string): string => proxyUrl(new URL(ref, base).toString());
+export function rewritePlaylist(body: string, base: string, h: Hdrs = {}): string {
+  const abs = (ref: string): string => proxyUrl(new URL(ref, base).toString(), h);
   return body
     .split(/\r?\n/)
     .map((line) => {

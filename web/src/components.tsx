@@ -29,16 +29,16 @@ export function Card({ c, onPlay, fav }: { c: Channel; onPlay: () => void; fav?:
 }
 
 export function Row({
-  title, channels, onPlay, onSeeAll, favIds,
-}: { title: string; channels: Channel[]; onPlay: PlayFn; onSeeAll?: () => void; favIds?: Set<string> }) {
+  title, channels, onPlay, onSeeAll, seeAllLabel, favIds, accent,
+}: { title: string; channels: Channel[]; onPlay: PlayFn; onSeeAll?: () => void; seeAllLabel?: string; favIds?: Set<string>; accent?: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
   if (!channels.length) return null;
   const by = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.85, behavior: "smooth" });
   return (
-    <section className="row">
+    <section className={`row ${accent ? "accent" : ""}`}>
       <div className="row-head">
         <h2>{title}</h2>
-        {onSeeAll && <button data-focusable className="link" onClick={onSeeAll}>See all ›</button>}
+        {onSeeAll && <button data-focusable className="link" onClick={onSeeAll}>{seeAllLabel ?? "See all ›"}</button>}
       </div>
       <div className="row-wrap">
         <button className="arrow left" tabIndex={-1} aria-hidden onClick={() => by(-1)}>‹</button>

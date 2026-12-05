@@ -69,6 +69,19 @@ button:disabled { opacity:.35; cursor:default; }
 .card-name { font-weight:600; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .card-sub { color:var(--muted); font-size:.78rem; text-transform:capitalize; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
+/* priority sections */
+.row.accent { margin-top:10px; padding-top:14px; border-top:1px solid #ffffff10; }
+.row.accent h2 { font-size:1.35rem; background:linear-gradient(90deg,#fff,#ffb3c1); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.page-head { padding:4px 4px 0; }
+.page-head h1 { margin:0; font-size:2rem; letter-spacing:-.02em; }
+.page-head p { margin:2px 0 0; color:var(--muted); }
+.p-epg { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:6px; font-size:.9rem; color:#e6e6ee; }
+.p-epg b { color:var(--accent); text-transform:uppercase; font-size:.7rem; letter-spacing:.08em; margin-right:4px; }
+.p-epg small { color:var(--muted); }
+.schedule { padding:0 18px 10px; border-bottom:1px solid #ffffff14; font-size:.85rem; }
+.schedule > small { color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-size:.7rem; }
+.sched-row { display:flex; gap:12px; padding:3px 0; } .sched-row span:first-child { color:var(--muted); width:78px; white-space:nowrap; flex:0 0 auto; }
+
 /* browse */
 .browse { padding:16px 32px 40px; display:flex; flex-direction:column; gap:12px; }
 .browse-top { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
@@ -124,7 +137,7 @@ button:disabled { opacity:.35; cursor:default; }
 .g-logo { width:48px; height:36px; flex:0 0 auto; background:#f1f2f6; border-radius:8px; display:grid; place-items:center; padding:3px; }
 .g-logo img { max-width:100%; max-height:100%; object-fit:contain; } .g-logo .initial { font-size:1.1rem; }
 .g-name { flex:1; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.g-sub { color:var(--muted); font-size:.8rem; }
+.g-sub { color:var(--muted); font-size:.75rem; max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 @media (min-width:1280px) { body { font-size:18px; } .card { width:250px; } .grid { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); } }
 @media (max-width:760px) {

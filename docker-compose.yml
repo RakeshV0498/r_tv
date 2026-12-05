@@ -12,6 +12,10 @@ services:
     mem_limit: 200m
     environment:
       LOG_LEVEL: info
+      # Optional, set in .env next to this file (comma-separated URLs):
+      EPG_URLS: ${EPG_URLS:-}              # XMLTV program guides (.xml or .xml.gz)
+      EXTRA_M3U_URLS: ${EXTRA_M3U_URLS:-}  # extra channel playlists to merge in
+      PRIORITY_LANGUAGE: ${PRIORITY_LANGUAGE:-tam}
 
   r_tv-tailscale:
     image: tailscale/tailscale:stable

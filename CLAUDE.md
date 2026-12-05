@@ -4,6 +4,8 @@ IPTV web app (Netflix-style) over iptv-org channels. Runs on a Raspberry Pi 3B+ 
 
 ## Layout
 - `server/` Fastify + TypeScript. Node 22 built-in `node:sqlite` (no native deps). `src/ingest.ts` pulls iptv-org, `src/proxy.ts` is the HLS proxy (SSRF-guarded), `src/health.ts` hides dead streams.
+- `server/src/epg.ts` streaming XMLTV parser/refresh (EPG_URLS); `ingest.ts` also parses extra M3U playlists (EXTRA_M3U_URLS).
+- Priorities: Kids (category `kids`) then `PRIORITY_LANGUAGE` (default `tam`) are pinned on Home and have their own tabs.
 - `web/` React + Vite + hls.js. D-pad navigation in `src/spatialNav.ts` (elements need `data-focusable`).
 - `Dockerfile`, `docker-compose.yml`, `scripts/deploy.sh`, `docs/pi-setup.md`: deployment.
 
