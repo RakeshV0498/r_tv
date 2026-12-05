@@ -1,0 +1,9 @@
+{
+  "channels": [
+    {"id":"Sample1.us","name":"Sample News","country":"US","categories":["news"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"720p"},
+    {"id":"Sample2.us","name":"Sample Sports","country":"US","categories":["sports"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"480p"},
+    {"id":"Sample3.gb","name":"Sample Movies","country":"GB","categories":["movies"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"1080p"},
+    {"id":"Sample4.in","name":"Sample Kids","country":"IN","categories":["kids"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"480p"},
+    {"id":"Sample5.in","name":"Sample Music","country":"IN","categories":["music"],"logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8","quality":"720p"}
+  ]
+}
