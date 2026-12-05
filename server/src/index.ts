@@ -1,8 +1,8 @@
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { countChannels, openDb } from "./db.js";
 import { buildApp } from "./app.js";
-import { loadFixtures, refreshExtraPlaylists, refreshFromApi } from "./ingest.js";
+import { loadCustomPlaylist, loadFixtures, refreshExtraPlaylists, refreshFromApi } from "./ingest.js";
 import { refreshEpg } from "./epg.js";
 import { checkAll } from "./health.js";
 
@@ -16,15 +16,27 @@ const csv = (v: string | undefined): string[] => (v ?? "").split(",").map((x) =>
 /** Extra channel playlists (M3U) and XMLTV program guides, comma separated. */
 const EXTRA_M3U_URLS = csv(process.env.EXTRA_M3U_URLS);
 const EPG_URLS = csv(process.env.EPG_URLS);
+/** Your own channels: an M3U file in the data volume (default /data/custom.m3u), read on every start and refresh. */
+const CUSTOM_M3U = process.env.CUSTOM_M3U ?? resolve(dirname(dbPath), "custom.m3u");
 
 const db = openDb(dbPath);
 const app = buildApp(db, webDir);
+
+function loadCustom(): void {
+  try {
+    const n = loadCustomPlaylist(db, CUSTOM_M3U);
+    if (n) app.log.info(`loaded ${n} custom channels from ${CUSTOM_M3U}`);
+  } catch (e) {
+    app.log.warn(`custom playlist failed: ${(e as Error).message}`);
+  }
+}
 
 async function refresh(): Promise<void> {
   try {
     const n = await refreshFromApi(db);
     app.log.info(`refreshed ${n} channels from iptv-org`);
     if (EXTRA_M3U_URLS.length) app.log.info(`added ${await refreshExtraPlaylists(db, EXTRA_M3U_URLS)} channels from extra playlists`);
+    loadCustom();
     void refreshGuide(); // don't wait for the (slow) health check
     if (process.env.HEALTH_CHECK !== "0") {
       const r = await checkAll(db);
@@ -36,6 +48,7 @@ async function refresh(): Promise<void> {
       const n = loadFixtures(db, resolve(here, "../fixtures/sample.json"));
       app.log.warn(`loaded ${n} sample channels as a fallback`);
     }
+    loadCustom();
     void refreshGuide();
   }
 }

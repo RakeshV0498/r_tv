@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { upsertChannels, upsertMeta, type Channel, type StreamLink } from "./db.js";
 
@@ -172,4 +172,12 @@ export async function refreshExtraPlaylists(db: DatabaseSync, urls: string[]): P
     }
   }
   return n;
+}
+
+/** Channels from a local M3U file the owner maintains (links they are entitled to use). Missing file = nothing to do. */
+export function loadCustomPlaylist(db: DatabaseSync, path: string): number {
+  if (!existsSync(path)) return 0;
+  const chans = parseM3u(readFileSync(path, "utf8"), "custom:");
+  upsertChannels(db, chans);
+  return chans.length;
 }

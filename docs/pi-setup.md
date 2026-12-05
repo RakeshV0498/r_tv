@@ -30,3 +30,14 @@ Builds the arm64 image locally (never on the Pi), loads it over SSH and runs `do
 - `EXTRA_M3U_URLS` (in `~/r_tv/.env`): comma-separated M3U playlists merged into the channel list (ids prefixed `m3u0:`, `m3u1:`...).
 - `EPG_URLS` (in `~/r_tv/.env`): comma-separated XMLTV guides (`.xml` or `.xml.gz`). Programmes for the next 36 hours are matched to channels by id, then by name, and shown as Now/Next in the player and in the channel list. Refreshed every 6 hours. Keep the list short (RAM): prefer per-country guides over "all sources" files.
 - After editing `.env`: `cd ~/r_tv && docker compose up -d` (recreates `r_tv` only).
+
+## Adding your own channels (e.g. Hungama Tamil)
+Some channels (Hungama TV, Super Hungama) are listed by iptv-org but have no public stream links. If you have a link you are entitled to
+use (your TV/DTH provider's official app or site, or a link you were given), add it to `~/r_tv/data/custom.m3u` on the Pi:
+```
+#EXTM3U
+#EXTINF:-1 tvg-id="HungamaTamil" tvg-logo="https://example.com/logo.png" tvg-language="tam" tvg-country="IN" group-title="Kids",Hungama Tamil
+https://your-licensed-stream-url/playlist.m3u8
+```
+Then `cd ~/r_tv && docker compose restart r_tv` (the file is read on every start and daily refresh). `group-title="Kids"` puts it in the Kids
+section and `tvg-language="tam"` in the Tamil section. Add more than one URL under the same `tvg-id` for fallback links.

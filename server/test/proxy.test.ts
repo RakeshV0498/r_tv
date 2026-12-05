@@ -171,3 +171,22 @@ test("xmltv parser handles compact adjacent elements and many programmes", async
   assert.equal(titles[0], "P0");
   assert.equal(titles[49], "P49");
 });
+
+import { loadCustomPlaylist } from "../src/ingest.js";
+import { writeFileSync, mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+test("custom playlist file adds kids + tamil channels; missing file is a no-op", () => {
+  const db = openDb(":memory:");
+  const dir = mkdtempSync(join(tmpdir(), "rtv-"));
+  assert.equal(loadCustomPlaylist(db, join(dir, "nope.m3u")), 0);
+  const f = join(dir, "custom.m3u");
+  writeFileSync(f, '#EXTM3U\n#EXTINF:-1 tvg-id="HungamaTamil" tvg-language="tam" tvg-country="IN" group-title="Kids",Hungama Tamil\nhttps://example.com/h.m3u8\n');
+  assert.equal(loadCustomPlaylist(db, f), 1);
+  const kids = queryChannels(db, { category: "kids", language: "tam" });
+  assert.equal(kids.length, 1);
+  assert.equal(kids[0].name, "Hungama Tamil");
+  assert.equal(loadCustomPlaylist(db, f), 1); // idempotent
+  assert.equal(queryChannels(db, { q: "hungama" }).length, 1);
+});
